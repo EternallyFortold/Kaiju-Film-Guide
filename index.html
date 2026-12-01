@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaiju Film Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&amp;family=Figtree:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceff0; --surface:#f8f9f9; --ink:#17262c; --muted:#5a6b72; --line:#cfd6d9; --glow:#0c7f9a; --glow-ink:#ffffff;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0d171b; --surface:#152329; --ink:#e4eef1; --muted:#8fa4ac; --line:#26373e; --glow:#3cc4e0; --glow-ink:#06232b; color-scheme:dark;}
+}
+:root[data-theme="dark"]{--bg:#0d171b; --surface:#152329; --ink:#e4eef1; --muted:#8fa4ac; --line:#26373e; --glow:#3cc4e0; --glow-ink:#06232b; color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:28px 18px 64px}
+h1{font:800 clamp(44px,9vw,76px)/.92 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;margin:0 0 22px;letter-spacing:.005em}
+.lede{color:var(--muted);margin:0 0 22px;max-width:56ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.row-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.label{font-weight:600;font-size:14px;color:var(--muted);margin-right:2px}
+button{font:500 14px/1 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 13px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--glow);border-color:var(--glow);color:var(--glow-ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.count{margin-left:auto;font-size:14px;color:var(--muted)}
+.group{margin:30px 0 4px}
+.group h2{font:800 30px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;margin:0 0 4px}
+.group p{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+ul{list-style:none;margin:0;padding:0}
+li.film{display:grid;grid-template-columns:62px 1fr auto;gap:4px 14px;align-items:start;background:var(--surface);border-left:5px solid var(--c);border-radius:4px;padding:14px 16px;margin-top:10px}
+li.film.seen{opacity:.55}
+.yr{font:800 28px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;color:var(--c)}
+.t{font-weight:600;font-size:18px;line-height:1.25;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;color:var(--muted);margin:3px 0 5px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;line-height:1.6}
+.start{background:var(--glow);color:var(--glow-ink);border-color:var(--glow);font-weight:600}
+.pitch{margin:0;max-width:60ch;font-size:14px;color:var(--ink);color:color-mix(in srgb,var(--ink) 80%,var(--muted))}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--glow)}
+.empty{padding:30px 0;color:var(--muted)}
+@media (max-width:560px){
+  li.film{grid-template-columns:50px 1fr}
+  .side{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 14px}
+}
+[hidden]{display:none!important}
+.ed{grid-column:2;display:flex;gap:8px;margin-top:6px}
+li.film.editing{display:block}
+.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fg label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.fg label.wide{grid-column:1/-1}
+.fg label.chk{flex-direction:row;align-items:center}
+.fg input:not([type=checkbox]),.fg select,.fg textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
+button[data-a="save"]{background:var(--glow);border-color:var(--glow);color:var(--glow-ink)}
+@media (max-width:560px){.fg{grid-template-columns:1fr}.ed{grid-column:1/-1}}
+.lnk{color:var(--glow);border-color:var(--glow);font-weight:600;text-decoration:none}
+.lnk:hover{text-decoration:underline}
+.relt{border-style:dashed}
+li.film.rel{background:transparent;border-left-style:dashed;opacity:.8}
+li.film.rel .t,li.film.rel .pitch{color:var(--muted)}
+li.film.rel.seen{opacity:.5}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.head+.pitch{margin-top:4px}
+.facts{display:flex;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:7px}
+.facts span+span{border-left:1px solid var(--line);margin-left:10px;padding-left:10px}
+.tvt{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.sel{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);flex:1 1 116px}
+.sel select{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 6px;width:100%}
+select:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{margin:0}
+.side{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.rate{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;color:var(--muted);min-width:96px}
+.rl{font-weight:600}
+.pips{display:flex;gap:4px}
+.pip{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}
+.pip.on,button.pb.on{background:var(--glow)}
+button.pb{width:15px;height:15px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--line)}
+.rn{color:var(--ink);font-weight:600}
+.srch{flex:2 1 220px}
+.brk{flex:0 0 100%;height:0;margin-top:-8px}
+@media (max-width:560px){.srch{flex-basis:100%}.brk{display:none}}
+.sel input{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:100%}
+.info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;font:600 13px/1 Figtree,system-ui,sans-serif;color:var(--muted);cursor:help;background:var(--surface)}
+.tip{display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(280px,80vw);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:400 13px/1.45 Figtree,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:10;text-align:left;cursor:default}
+.info:hover .tip,.info:focus .tip,.info:focus-within .tip{display:block}
+.info.open .tip{display:block}
+.info.sm{width:18px;height:18px;font-size:11px;margin-left:6px;vertical-align:middle}
+.rt{margin-left:auto;padding-left:8px;color:var(--muted);font-weight:400;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ms{position:relative}
+.ms details{position:relative}
+.ms summary{list-style:none;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms summary::-webkit-details-marker{display:none}
+.ms summary::after{content:"\25BE";float:right;color:var(--muted);margin-left:6px}
+.ms summary:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.msp{position:absolute;z-index:12;top:calc(100% + 4px);left:0;min-width:100%;width:max-content;max-width:80vw;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.mo{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);padding:5px 6px;border-radius:6px;cursor:pointer}
+.mo input{width:16px;height:16px;accent-color:var(--glow)}
+.mnote{max-width:200px;margin:6px 6px 0;font-size:12px;line-height:1.4;color:var(--muted);white-space:normal}
+.mclr{align-self:flex-start;margin-top:4px;padding:5px 10px;font-size:12px}
+@media (max-width:700px){.bar{position:static}.info{position:static}.tip{left:0;right:0;transform:none;width:auto;top:auto;margin-top:8px}}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button[aria-selected="true"]{background:var(--glow);border-color:var(--glow);color:var(--glow-ink)}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);border-left:5px solid var(--glow);border-radius:4px;padding:10px 14px;margin-top:8px}
+.crow .ct{font-weight:600}.crow .cy{font-size:13px;color:var(--muted);margin-left:6px}
+.crow .cd{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#cres{max-height:340px;overflow-y:auto}
+.prog{display:flex;align-items:center;gap:8px;border:1px solid var(--glow);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted);white-space:nowrap}
+.prog:empty{display:none}
+.prog:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.pw{position:relative}
+.pwx{display:none;position:absolute;right:0;top:100%;padding-top:6px;z-index:11}
+.pw:hover .pwx,.pw:focus-within .pwx,.pw.open .pwx{display:block}
+.pwb{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px;font-size:13px;color:var(--ink);width:max-content;max-width:min(260px,80vw)}
+.pwb p{margin:0 0 8px;line-height:1.4}
+.pwb .row-ctl{margin:0;gap:6px}
+.pwb button{padding:7px 11px;font-size:13px}
+.pwb button:disabled{opacity:.5;cursor:default}
+.pwb button.danger{background:#b3261e;border-color:#b3261e;color:#fff}
+@media (max-width:700px){.pwx{right:auto;left:0}}
+.next{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--surface);border-left:5px solid var(--glow);border-radius:4px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--muted)}
+.next:empty{display:none}
+.nl{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--glow)}
+.nt{color:var(--ink);font-size:16px}
+.next button{margin-left:auto;padding:7px 11px}
+.bk{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;font-size:14px;color:var(--muted)}
+.bk summary{cursor:pointer;font-weight:600}
+.bk summary:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.pn{font:800 18px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;color:var(--glow)}
+.pbar{width:46px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--glow)}
+.cta{display:block;width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:4px}
+.cc label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+.chint{color:var(--muted);font-size:14px;margin:10px 0 0}
+.ctotal{margin:22px 0 4px;padding:16px 18px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.cbig{font:800 clamp(36px,8vw,56px)/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;color:var(--glow)}
+.csub{font-size:14px;color:var(--muted);margin-top:6px}
+.cbox{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin-top:14px}
+.cbox ul{list-style:disc;padding-left:20px}.cbox li{margin:6px 0;font-size:15px}
+li.film.cc{display:block}.cc .pitch{max-width:64ch;margin-top:6px}.cc button{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Kaiju Film Guide</h1>
+    <div class="pw" id="pw"><div class="prog" id="prog" role="status" tabindex="0"></div><div class="pwx"><div class="pwb"><div id="unwA"><button id="unw">Unwatch all</button></div><div id="unwB" hidden=""><p id="unwT"></p><div class="row-ctl"><button id="unwNo">Cancel</button><button id="unwYes" class="danger">Yes, unwatch all</button></div></div></div></div></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections"><button role="tab" id="t-guide" data-tab="guide" aria-selected="true">Guide</button><button role="tab" id="t-runtime" data-tab="runtime" aria-selected="false">Runtime calculator</button><button role="tab" id="t-continuity" data-tab="continuity" aria-selected="false">Continuity</button></nav>
+
+  <div id="p-guide">
+  <div class="next" id="next"></div>
+  <div class="bar">
+    <div class="row-ctl" id="filters"><label class="sel srch">Search<input id="qbox" type="search" placeholder="Title or monster, like Mothra" autocomplete="off"></label></div>
+    <div class="row-ctl"><button id="startOnly" aria-pressed="false">Start here only</button><button id="relToggle" aria-pressed="false" aria-describedby="relTip">Show related kaiju films<span class="info sm" id="relInfo" aria-hidden="true">i<span class="tip" id="relTip" role="tooltip">Listed at bottom. These aren’t Godzilla films, but they share monsters or settings with the series.</span></span></button><button id="hideSeen" aria-pressed="false">Hide watched</button><span class="count" id="count"></span></div>
+    <div class="row-ctl" id="edbar" hidden=""><button id="editToggle" aria-pressed="false">Edit mode</button><button id="addFilm" hidden="">Add film</button><button id="dlBtn" hidden="">Download HTML</button><button id="fileBtn" hidden="">Save to file…</button><span class="count" id="status" role="status"></span></div>
+  </div>
+
+  <div id="list"></div>
+  <details class="bk" id="bk"><summary>Back up or restore your progress</summary>
+    <p class="chint">Your watched ticks and calculator list are stored in this browser only. Copy the code and keep it somewhere safe, like a notes app. To restore after switching devices or clearing data, paste it below. Restoring only adds ticks and never removes any.</p>
+    <div class="row-ctl" style="margin-top:10px"><button id="bkCopy">Copy my code</button></div>
+    <textarea id="bkOut" class="cta" rows="3" readonly="" hidden=""></textarea>
+    <label class="sel" style="margin-top:12px">Restore from a code<textarea id="bkIn" class="cta" rows="3" placeholder="Paste your code here"></textarea></label>
+    <div class="row-ctl" style="margin-top:8px"><button id="bkGo">Restore</button></div>
+    <p class="chint" id="bkMsg" role="status"></p>
+  </details>
+  </div>
+
+  <div id="p-runtime" hidden="">
+    <div class="group"><h2>Runtime calculator</h2><p>Search for titles or monsters, add what you plan to watch, and see the total viewing time.</p></div>
+    <div class="row-ctl" style="margin-top:14px"><label class="sel srch">Search<input id="cq" type="search" placeholder="Title or monster, like Mothra" autocomplete="off"></label><label class="sel">Continuity<select id="cc"></select></label></div>
+    <div id="cadd" style="margin-top:8px" hidden=""><button id="caddbtn"></button></div>
+    <ul id="cres"></ul>
+    <div class="ctotal" role="status" aria-live="polite"><div class="cbig" id="ctot">0 min</div><div class="csub" id="csub"></div></div>
+    <ul id="csel"></ul>
+    <div class="row-ctl" style="margin-top:12px"><button id="cclr">Clear list</button></div>
+  </div>
+
+  <div id="p-continuity" hidden=""></div>
+</div>
+
+<script type="application/json" id="data">[["Godzilla",1954,0,1,"","Serious",1,"The original: a nuclear nightmare that mourns as much as it frightens.","Suits","https://hydrahd.gd/movie/96255-watch-godzilla-1954-online","Japanese",0,5,96,0,"https://www.imdb.com/title/tt0047034/"],["Godzilla Raids Again",1955,0,2,"Anguirus","Serious",0,"A quick sequel with the first monster-versus-monster fight.","Suits","https://hydrahd.gd/movie/69346-watch-godzilla-raids-again-1955-online","Japanese",0,2,82,0,"https://www.imdb.com/title/tt0048127/"],["King Kong vs. Godzilla",1962,0,3,"King Kong","Campy",0,"Two icons collide in a bright, comic crossover.","Suits","https://hydrahd.gd/movie/158722-watch-king-kong-vs-godzilla-1962-online","Japanese",0,3,97,0,"https://www.imdb.com/title/tt13364334/"],["Mothra vs. Godzilla",1964,0,4,"Mothra","Classic",0,"Godzilla meets Mothra in one of the best-loved Shōwa films.","Suits","https://hydrahd.gd/movie/135542-watch-mothra-vs-godzilla-1964-online","Japanese/English",0,3,89,0,"https://www.imdb.com/title/tt0058379"],["Ghidorah, the Three-Headed Monster",1964,0,5,"King Ghidorah, Mothra, Rodan","Classic",0,"Godzilla turns hero-ish against a golden three-headed menace.","Suits","https://hydrahd.gd/movie/145450-watch-ghidorah-the-three-headed-monster-1964-online","Japanese/English",0,3,92,0,"https://www.imdb.com/title/tt0058544/"],["Invasion of Astro-Monster",1965,0,6,"King Ghidorah, Rodan","Campy",0,"Aliens borrow Godzilla and Rodan for a space scheme.","Suits","https://hydrahd.gd/movie/64333-watch-invasion-of-astro-monster-1965-online","Japanese/English",0,2,94,0,"https://www.imdb.com/title/tt0059346/"],["Ebirah, Horror of the Deep",1966,0,7,"Ebirah, Mothra","Campy",0,"A South Seas romp with a giant lobster.","Suits","https://hydrahd.gd/movie/66689-watch-godzilla-vs-the-sea-monster-1966-online","Japanese/English",0,1,87,0,"https://www.imdb.com/title/tt0060464/"],["Son of Godzilla",1967,0,8,"Minilla, Kamacuras","Campy",0,"Godzilla raises a baby on a weather-test island.","Suits","https://hydrahd.gd/movie/86004-watch-son-of-godzilla-1967-online","Japanese/English",0,1,86,0,"https://www.imdb.com/title/tt0061856/"],["Destroy All Monsters",1968,0,9,"Nearly every Toho monster","Classic",1,"Every monster at once, all mind-controlled by aliens.","Suits","https://hydrahd.gd/movie/73619-watch-destroy-all-monsters-1968-online","Japanese/English",0,3,89,0,"https://www.imdb.com/title/tt0063172/"],["All Monsters Attack",1969,0,10,"Minilla, Gabara","Campy",0,"A lonely boy dreams of Monster Island. Very kid-focused.","Suits","https://hydrahd.gd/movie/139363-watch-all-monsters-attack-1969-online","Japanese/English",0,1,70,0,"https://www.imdb.com/title/tt0064373/"],["Godzilla vs. Hedorah",1971,0,11,"Hedorah","Weird",0,"A smog monster and a psychedelic anti-pollution message.","Suits","https://hydrahd.gd/movie/63060-watch-godzilla-vs-hedorah-1971-online","Japanese/English",0,2,85,0,"https://www.imdb.com/title/tt0067148/"],["Godzilla vs. Gigan",1972,0,12,"Gigan, King Ghidorah, Anguirus","Campy",0,"Alien cockroaches plot conquest with a cyborg monster.","Suits","https://hydrahd.gd/movie/61824-watch-godzilla-vs-gigan-1972-online","Japanese/English",0,1,89,0,"https://www.imdb.com/title/tt0068371/"],["Godzilla vs. Megalon",1973,0,13,"Megalon, Gigan, Jet Jaguar","Campy",0,"A helper robot joins Godzilla. Famously goofy.","Suits","https://hydrahd.gd/movie/62243-watch-godzilla-vs-megalon-1973-online","Japanese/English",0,1,81,0,"https://www.imdb.com/title/tt0068371/"],["Godzilla vs. Mechagodzilla",1974,0,14,"Mechagodzilla, King Caesar","Classic",0,"Alien apes build a robotic double of Godzilla.","Suits","https://hydrahd.gd/movie/61493-watch-godzilla-vs-mechagodzilla-1974-online","Japanese/English",0,2,84,0,"https://www.imdb.com/title/tt0071565/"],["Terror of Mechagodzilla",1975,0,15,"Mechagodzilla, Titanosaurus","Classic",0,"The robot returns in a darker, sadder finale.","Suits","https://hydrahd.gd/movie/68968-watch-terror-of-mechagodzilla-1975-online","Japanese/English",0,2,83,0,"https://www.imdb.com/title/tt0073373/"],["The Return of Godzilla",1984,1,1,"Shockirus","Serious",0,"A grim reboot that treats the 1954 film as the only past.","Suits","","Japanese",0,3,103,0],["Godzilla vs. Biollante",1989,1,2,"Biollante","Weird",0,"Genetic experiments merge rose, human, and Godzilla cells.","Suits","","Japanese/English",0,3,104,0],["Godzilla vs. King Ghidorah",1991,1,3,"King Ghidorah, Godzillasaurus","Blockbuster",1,"Time travelers twist Godzilla’s origin, with a great three-head fight.","Suits","","Japanese/English",0,4,103,0],["Godzilla vs. Mothra",1992,1,4,"Mothra, Battra","Classic",0,"Godzilla joins a nature fable about two rival moths.","Suits","","Japanese/English",0,2,102,0],["Godzilla vs. Mechagodzilla II",1993,1,5,"Mechagodzilla, Rodan, Baby Godzilla","Classic",0,"Humans build a robot to fight him, and a baby enters the story.","Suits","","Japanese/English",0,2,108,0],["Godzilla vs. SpaceGodzilla",1994,1,6,"SpaceGodzilla, Little Godzilla","Classic",0,"A crystal-spawned cosmic clone arrives.","Suits","","Japanese/English",0,2,108,0],["Godzilla vs. Destoroyah",1995,1,7,"Destoroyah","Serious",0,"The Heisei finale, with a meltdown that raises the stakes.","Suits","","Japanese/English",0,3,103,0],["Godzilla 2000: Millennium",1999,2,1,"Orga","Classic",0,"A fresh start that opens the Millennium era.","Suits + CGI","","Japanese/English",0,2,107,0],["Godzilla vs. Megaguirus",2000,2,2,"Megaguirus","Classic",0,"Giant insects hunt for energy.","Suits + CGI","","Japanese/English",0,2,105,0],["Godzilla, Mothra and King Ghidorah: Giant Monsters All-Out Attack",2001,2,3,"Mothra, Ghidorah, Baragon","Serious",1,"A scary, ghostly take on Godzilla.","Suits + CGI","","Japanese/English",0,4,105,0],["Godzilla Against Mechagodzilla",2002,2,4,"Mechagodzilla","Classic",0,"A Mechagodzilla built from the 1954 monster’s bones.","Suits + CGI","","Japanese/English",0,3,88,0],["Godzilla: Tokyo S.O.S.",2003,2,5,"Mechagodzilla, Mothra","Classic",0,"A direct sequel that brings back Mothra’s fairies.","Suits + CGI","","Japanese/English",0,2,91,0],["Godzilla: Final Wars",2004,2,6,"Many classic monsters","Campy",0,"A loud anniversary brawl across eras.","Suits + CGI","","Japanese/English",0,2,125,0],["Kong: Skull Island",2017,3,1,"Kong","Blockbuster",0,"Soldiers find Kong in 1973 and set up Monarch.","CGI","","English",0,4,118,0],["Godzilla",2014,3,2,"MUTOs","Blockbuster",1,"A grounded, human-scale reintroduction.","CGI","","English",0,4,123,0],["Godzilla: King of the Monsters",2019,3,3,"Mothra, Rodan, King Ghidorah","Blockbuster",0,"Monsters wake worldwide and the Titans take center stage.","CGI","","English",0,4,132,0],["Godzilla vs. Kong",2021,3,4,"Kong, Mechagodzilla","Blockbuster",0,"A lean, fun crossover with a long-awaited rematch.","CGI","","English",0,4,113,0],["Godzilla x Kong: The New Empire",2024,3,5,"Kong, Mothra, Skar King, Shimo","Blockbuster",0,"A Hollow Earth adventure with new rivals.","CGI","","English",0,3,115,0],["Godzilla x Kong: Supernova",2027,3,6,"Kong","Blockbuster",0,"Due March 26, 2027. Godzilla and Kong face a cosmic threat.","CGI","","English",0,0,0,0],["Godzilla Minus One",2023,4,1,"","Serious",1,"Postwar Japan, a survivors’ drama, and an Oscar-winning Godzilla.","CGI","","Japanese/English",0,5,125,0],["Godzilla Minus Zero",2026,4,2,"","Serious",0,"The direct sequel, from the same director.","CGI","","Japanese",0,4,135,0],["Godzilla",1998,6,1,"","Blockbuster",0,"An American monster movie, unconnected and generally skippable.","CGI","","English",0,2,139,0],["Shin Godzilla",2016,6,2,"","Satire",1,"A bureaucratic satire that reimagines the 1954 story.","CGI","","Japanese/English",0,4,119,0],["Rodan",1956,7,1,"Rodan","Classic",0,"Toho’s first color monster film, starring the pterosaur who later joins Godzilla.","Suits","","Japanese",0,2,82,0],["The Mysterians",1957,7,2,"Mogera","Classic",0,"Aliens invade with a giant robot named Mogera; a robot of that name returns in Godzilla vs. SpaceGodzilla.","Suits","","Japanese/English",0,1,88,0],["Varan the Unbelievable",1958,7,3,"Varan","Classic",0,"A flying kaiju awakens in the mountains and later appears in Godzilla films.","Suits","","Japanese",0,1,87,0],["Mothra",1961,7,4,"Mothra","Classic",0,"The giant moth’s own film, which introduces the tiny twin fairies.","Suits","","Japanese/English",0,2,101,0],["Atragon",1963,7,5,"Manda","Classic",0,"A flying submarine fights an undersea empire guarded by Manda, who later joins Godzilla’s world.","Suits","","Japanese/English",0,1,94,0],["Frankenstein Conquers the World",1965,7,6,"Baragon","Classic",0,"A giant boy and the burrowing Baragon, who returns in later Godzilla films.","Suits","","Japanese/English",0,1,94,0],["War of the Gargantuas",1966,7,7,"Gaira, Sanda","Classic",0,"Two giant hairy brothers brawl through Tokyo.","Suits","","Japanese/English",0,2,88,0],["King Kong Escapes",1967,7,8,"Kong, Mechani-Kong, Gorosaurus","Campy",0,"Toho’s own Kong fights a robot double; Gorosaurus later appears in Godzilla films.","Suits","","Japanese/English",0,1,96,0],["Zone Fighter",1973,0,99,"","Campy",0,"I cannot for the life of me find a good source for this but I promise you don't want to watch it anyway.","Suits","","Japanese",1,1,24,26,"https://www.imdb.com/title/tt0069625/"],["Godzilla Island",1997,6,99,"","Campy",0,"A Japanese TV series where Godzilla and friends are small figures on a model island.","Models","","Japanese",1,1,3,256],["Godzilla (Hanna-Barbera series)",1978,6,99,"Godzooky","Campy",0,"An American Saturday-morning cartoon with Godzilla and his sidekick Godzooky.","Animation","","English",1,1,30,26],["Godzilla: The Series",1999,6,99,"","Classic",0,"An animated sequel to the 1998 American film, following a baby Godzilla.","Animation","","English",1,1,23,40],["Godzilla Singular Point",2021,6,99,"","Weird",0,"An animated series that mixes a science mystery with kaiju.","Animation","","Japanese/English",1,2,24,13],["Monarch: Legacy of Monsters",2023,3,99,"Many Titans","Serious",0,"Apple TV series following Monarch across decades. Season 2 premiered February 2026.","CGI","","English",1,3,50,20],["Godzilla: Planet of the Monsters",2017,5,1,"Godzilla Earth","Serious",0,"An animated trilogy begins as survivors return to an Earth ruled by Godzilla.","Animation","","Japanese/English",0,2,89,0],["Godzilla: City on the Edge of Battle",2018,5,2,"Mechagodzilla","Serious",0,"The middle chapter, built around Mechagodzilla City.","Animation","","Japanese/English",0,2,101,0],["Godzilla: The Planet Eater",2018,5,3,"King Ghidorah","Weird",0,"The trilogy ends with King Ghidorah.","Animation","","Japanese/English",0,2,93,0]]</script>
+<script type="application/json" id="cdata">{"intro":"**Most eras are separate universes.** Shōwa, Heisei, Millennium, MonsterVerse, Minus, the anime trilogy and the standalones don’t depend on each other. Pick one era and ignore the rest.\n**The 1954 original is the shared starting point.** Heisei and most Millennium films treat it as their only history.\n**Watch in order:** Minus One then Minus Zero, the three anime films, the MonsterVerse main line, and the Heisei films.\n**Safe to skip:** the middle Shōwa films, the related kaiju group, and the TV series.","eras":[{"tag":"Loosely linked","how":"The 1954 original and Godzilla Raids Again follow on from each other. After that the films are closer to standalone adventures that reuse the same monsters, with Monster Island as a recurring setting. Godzilla vs. Mechagodzilla and Terror of Mechagodzilla are a direct pair. Zone Fighter is a separate Toho TV show.","skip":"You lose very little. Later films re-introduce their monsters, so you can sample by tone. The 1954 original is the one film that later eras treat as history."},{"tag":"Watch in order","how":"The Return of Godzilla follows only the 1954 film and ignores the rest of the Shōwa films. Most films after it build on what came before, especially the baby Godzilla thread that runs from Mechagodzilla II through SpaceGodzilla to Destoroyah, which ends the series.","skip":"You can start at Godzilla vs. King Ghidorah and follow it forward without getting lost. If you skip the middle films, Destoroyah’s payoff is weaker, so see Mechagodzilla II or SpaceGodzilla first."},{"tag":"Mostly standalone","how":"Godzilla 2000, Godzilla vs. Megaguirus and Giant Monsters All-Out Attack each tell their own version of the story and don’t connect to one another. Against Mechagodzilla and Tokyo S.O.S. are a direct pair. Final Wars is an anniversary film that stands apart.","skip":"Watch any of them in any order. Just keep Tokyo S.O.S. after Against Mechagodzilla."},{"tag":"Watch in order","how":"The American universe. Release order is Godzilla (2014), Kong: Skull Island (2017, set in 1973), King of the Monsters, Godzilla vs. Kong, The New Empire, and then Supernova. The Monarch TV series fills in backstory.","skip":"The main Godzilla line is 2014, King of the Monsters, Godzilla vs. Kong, then The New Empire, and each builds on the last. Most viewers can skip Skull Island, which is mainly Kong’s origin, and the Monarch series is optional."},{"tag":"Direct pair","how":"Godzilla Minus Zero is the direct sequel to Minus One, from the same director. Neither connects to any other Godzilla series.","skip":"Watch Minus One first. Nothing else on this page is needed beforehand."},{"tag":"One story","how":"Planet of the Monsters, City on the Edge of Battle and The Planet Eater are a single story told across three films. It is separate from every other continuity.","skip":"It only works as a trilogy, so watch all three in order or none."},{"tag":"Jump in anywhere","how":"None of these connect to other eras. The 1998 American film has an animated sequel series, Godzilla: The Series. Shin Godzilla reimagines the 1954 premise from scratch. The other TV shows are self-contained.","skip":"Skip freely. Nothing here is needed for any other film."},{"tag":"Optional","how":"Separate films, not Godzilla films. Several of their monsters, such as Rodan, Mothra, Manda, Baragon, Gorosaurus and Varan, later show up in Godzilla films.","skip":"You won’t miss any plot. The Godzilla films re-introduce these monsters."}]}</script>
+<script id="app">
+var PRISTINE=document.documentElement.cloneNode(true);
+var CONT=[
+ ["Shōwa","#b8862b","1954-1975. Loosely connected and increasingly playful. Watch in release order."],
+ ["Heisei","#3f8f6b","1984-1995. A reboot that follows only the 1954 film, with a continuing story."],
+ ["Millennium","#7a63b8","1999-2004. Mostly standalone. Tokyo S.O.S. follows the 2002 Mechagodzilla film."],
+ ["MonsterVerse","#2f7fc1","The American connected universe, including the Kong films."],
+ ["Minus","#c4543f","A direct pair from director Takashi Yamazaki, set in and after postwar Japan."],
+ ["Anime films","#c8639a","A connected animated trilogy, separate from every other continuity here."],
+ ["Standalone","#6f8088","Unconnected to anything else on this page, including TV series."],
+ ["Related kaiju","#8a979d","Not Godzilla films, but they share monsters or settings with the series."]
+];
+var REL=7;
+// title, year, continuity, story order, monsters, tone, start here, pitch
+var F=JSON.parse(document.getElementById("data").textContent);
+
+var filt=-1, med="", lang="", fmt="", qs="", startOnly=false, showRel=false, seen={}, tones={}, rates={}, hideSeen=false;
+try{showRel=sessionStorage.getItem("gz-rel")==="1"}catch(e){}
+try{hideSeen=sessionStorage.getItem("gz-hs")==="1"}catch(e){}
+try{seen=JSON.parse(localStorage.getItem("gz-seen")||"{}")||{}}catch(e){seen={}}
+function save(){try{localStorage.setItem("gz-seen",JSON.stringify(seen))}catch(e){}}
+function key(f){return f[0]+"|"+f[1]}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+function linkOk(u){return typeof u==="string"&&/^https:\/\//i.test(u)}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return "site"}}
+function normUrl(v){v=v.trim();if(!v)return "";if(/^http:\/\//i.test(v))v="https://"+v.slice(7);return /^https:\/\//i.test(v)?v:"https://"+v}
+function buildControls(){
+  document.getElementById("startOnly").setAttribute("aria-pressed",startOnly);
+  document.getElementById("relToggle").setAttribute("aria-pressed",showRel);
+  document.getElementById("hideSeen").setAttribute("aria-pressed",hideSeen);
+}
+var SEL={};
+function mkSel(id,label,fn){
+  var w=document.createElement("label");w.className="sel";w.appendChild(document.createTextNode(label));
+  var x=document.createElement("select");x.onchange=function(){fn(x.value);render()};
+  w.appendChild(x);document.getElementById("filters").appendChild(w);SEL[id]=x;
+}
+function initFilters(){
+  mkSel("cont","Continuity",function(v){filt=parseInt(v,10)});
+  mkSel("lang","Language",function(v){lang=v});
+  var br=document.createElement("div");br.className="brk";document.getElementById("filters").appendChild(br);
+  mkSel("med","Medium",function(v){med=v});
+  mkSel("fmt","Format",function(v){fmt=v});
+  mkMulti("tone","Tone","All tones",tones,2);
+  mkMulti("rate","Must see","Any rating",rates,3);
+}
+function fill(x,opts,cur){
+  var sig=JSON.stringify(opts);
+  if(x.getAttribute("data-sig")!==sig){x.innerHTML=opts.map(function(o){return '<option value="'+ea(o[0])+'">'+esc(o[1])+'</option>'}).join("");x.setAttribute("data-sig",sig)}
+  x.value=cur;
+}
+function uniq(list,i){var u=[];list.forEach(function(f){if(f[i]&&u.indexOf(f[i])<0)u.push(f[i])});return u}
+function refreshFilters(){
+  var vis=F.filter(function(f){return showRel||f[2]!==REL});
+  if(filt===REL&&!showRel)filt=-1;
+  var co=[["-1","All continuities"]];
+  CONT.forEach(function(k,i){if(i!==REL||showRel)co.push([String(i),k[0]])});
+  var ms=uniq(vis,8),ls=uniq(vis,10);
+  if(med&&ms.indexOf(med)<0)med="";
+  if(lang&&ls.indexOf(lang)<0)lang="";
+  fill(SEL.cont,co,String(filt));
+  fill(SEL.med,[["","All media"]].concat(ms.map(function(x){return [x,x]})),med);
+  fill(SEL.lang,[["","All languages"]].concat(ls.map(function(x){return [x,x]})),lang);
+  fill(SEL.fmt,[["","Films and TV"],["film","Films only"],["tv","TV only"]],fmt);
+  fillMulti("tone",uniq(vis,5).sort().map(function(o){return [o,o,o]}));
+  fillMulti("rate",RATE_OPTS,RATE_NOTE);
+}
+function pips(f,i){
+  var r=f[12]||0,h="";
+  for(var n=1;n<=5;n++){
+    h+=editMode?'<button class="pb'+(n<=r?' on':'')+'" data-a="rate" data-i="'+i+'" data-v="'+n+'" aria-label="Set rating to '+n+'"></button>':'<i class="pip'+(n<=r?' on':'')+'"></i>';
+  }
+  return h;
+}
+var MS={};
+var RATE_OPTS=[["5","5 · Must see","5"],["4","4 · Highly recommended","4"],["3","3 · Worth a watch","3"],["2","2 · Only if you’re curious","2"],["1","1 · For completionists","1"],["0","Not rated","Not rated"]];
+var RATE_NOTE="Rated for someone who prefers CG and a serious tone. TV is weighted lower for the time it takes.";
+function mkMulti(id,label,all,store,max){
+  var w=document.createElement("div");w.className="sel ms";
+  w.innerHTML='<span>'+label+'</span><details><summary></summary><div class="msp"></div></details>';
+  document.getElementById("filters").appendChild(w);
+  var d=w.querySelector("details"),p=w.querySelector(".msp");
+  MS[id]={d:d,s:w.querySelector("summary"),p:p,store:store,all:all,max:max,sig:"",opts:[]};
+  p.addEventListener("change",function(e){var v=e.target.value;if(e.target.checked)store[v]=1;else delete store[v];render()});
+  p.addEventListener("click",function(e){if(e.target.getAttribute("data-clr")){Object.keys(store).forEach(function(k){delete store[k]});render()}});
+  d.addEventListener("toggle",function(){
+    if(!d.open)return;
+    p.style.left="";p.style.right="";
+    var r=p.getBoundingClientRect();
+    if(r.right>window.innerWidth-8){p.style.left="auto";p.style.right="0"}
+  });
+}
+function fillMulti(id,opts,note){
+  var m=MS[id],store=m.store;m.opts=opts;
+  Object.keys(store).forEach(function(k){if(!opts.some(function(o){return o[0]===k}))delete store[k]});
+  var sig=JSON.stringify(opts);
+  if(m.sig!==sig){
+    m.p.innerHTML=opts.map(function(o){return '<label class="mo"><input type="checkbox" value="'+ea(o[0])+'"> '+esc(o[1])+'</label>'}).join("")+(note?'<p class="mnote">'+esc(note)+'</p>':'')+'<button type="button" class="mclr" data-clr="1">Clear</button>';
+    m.sig=sig;
+  }
+  Array.prototype.forEach.call(m.p.querySelectorAll("input"),function(i){i.checked=!!store[i.value]});
+  var sel=opts.filter(function(o){return store[o[0]]}).map(function(o){return o[2]});
+  m.s.textContent=!sel.length?m.all:(sel.length<=m.max?sel.join(", "):sel.length+" selected");
+}
+document.addEventListener("click",function(e){Object.keys(MS).forEach(function(id){var d=MS[id].d;if(d.open&&!d.contains(e.target))d.open=false})});
+function rtxt(f){
+  var m=f[13]||0,e=f[14]||0;
+  if(f[11]&&e)return e+" eps · ~"+(m||"?")+" min";
+  if(m)return (f[11]?"~":"")+m+" min";
+  return "";
+}
+function row(f,i){
+  if(editMode&&editing===i)return formRow(i);
+  var k=key(f),p="";
+  if(f[6])p+='<span class="tag start">Start here</span>';
+  if(f[11])p+='<span class="tag tvt">TV</span>';
+  if(f[1]>2026)p+='<span class="tag">Upcoming</span>';
+  if(f[2]===REL)p+='<span class="tag relt">Related</span>';
+  if(linkOk(f[9]))p+='<a class="tag lnk" href="'+ea(f[9])+'" target="_blank" rel="noopener noreferrer">Link: '+esc(hostOf(f[9]))+'</a>';
+  if(linkOk(f[15]))p+='<a class="tag lnk" href="'+ea(f[15])+'" target="_blank" rel="noopener noreferrer">IMDb</a>';
+  var fa=[f[5],f[8],f[10]].filter(Boolean).map(function(x){return '<span>'+esc(x)+'</span>'});
+  var rt='<div class="rate" title="'+(f[12]?'Must-see rating: '+f[12]+' of 5':'Not rated yet')+'"><span class="rl">Must-see</span><span class="pips">'+pips(f,i)+'</span><span class="rn">'+(f[12]?f[12]+"/5":"Not rated")+'</span></div>';
+  return '<li class="film'+(f[2]===REL?' rel':'')+(seen[k]?' seen':'')+'" style="--c:'+CONT[f[2]][1]+'"><div class="yr">'+f[1]+'</div><div><div class="head"><h3 class="t">'+esc(f[0])+'</h3>'+p+(rtxt(f)?'<span class="rt">'+esc(rtxt(f))+'</span>':'')+'</div><p class="pitch">'+esc(f[7])+'</p><div class="facts">'+fa.join("")+'</div></div><div class="side"><label class="chk"><input type="checkbox" data-k="'+ea(k)+'"'+(seen[k]?' checked':'')+'> Watched</label>'+rt+'</div>'+(editMode?'<div class="ed"><button data-a="edit" data-i="'+i+'">Edit</button><button data-a="del" data-i="'+i+'">Delete</button></div>':'')+'</li>';
+}
+function updateNext(){
+  var el=document.getElementById("next"),T=F.filter(function(f){return f[2]!==REL&&f[1]<=2026&&!seen[key(f)]});
+  if(!F.length){el.innerHTML="";return}
+  if(!T.length){el.innerHTML='<span class="nl">Next up</span> You’ve watched every released title. Nice work.';return}
+  T.sort(function(a,b){return ((b[6]||0)-(a[6]||0))||((b[12]||0)-(a[12]||0))||((a[11]?1:0)-(b[11]?1:0))||byOrder(a,b)});
+  var f=T[0];
+  el.innerHTML='<span class="nl">Next up</span><b class="nt">'+esc(f[0])+'</b><span>'+f[1]+' · '+(f[6]?'Start here':'Highest rated left')+(f[12]?' · '+f[12]+'/5':'')+'</span><button data-nx="'+ea(key(f))+'">Mark watched</button>';
+}
+function updateProg(){
+  var T=F.filter(function(f){return f[2]!==REL&&f[1]<=2026}),n=T.filter(function(f){return seen[key(f)]}).length,el=document.getElementById("prog");
+  if(!T.length){el.innerHTML="";return}
+  el.innerHTML='<span class="pn">'+n+' / '+T.length+'</span><span class="pl">watched</span><span class="pbar"><i style="width:'+Math.round(100*n/T.length)+'%"></i></span>';
+  el.title=n+" of "+T.length+" released titles watched (related kaiju films not counted)";
+  document.getElementById("unw").disabled=!F.some(function(f){return seen[key(f)]});
+}
+function render(){updateProg();updateNext();
+  refreshFilters();
+  var L=F.filter(function(f){return (filt<0||f[2]===filt)&&(!med||f[8]===med)&&(!lang||f[10]===lang)&&(!fmt||(fmt==="tv")===!!f[11])&&(!qs||matches(f,qs))&&(!startOnly||f[6])&&(!Object.keys(tones).length||tones[f[5]])&&(!Object.keys(rates).length||rates[String(f[12]||0)])&&(!hideSeen||!seen[key(f)])&&(f[2]!==REL||showRel)});
+  L.sort(function(a,b){return a[2]-b[2]||a[1]-b[1]});
+  document.getElementById("count").textContent=L.length+" of "+F.filter(function(f){return showRel||f[2]!==REL}).length+" titles";
+  var h="",last=-1,open=false;
+  if(editMode&&editing===-1)h+='<ul>'+formRow(-1)+'</ul>';
+  if(!L.length)h+='<p class="empty">Nothing matches. Clear a filter to see more.</p>';
+  L.forEach(function(f){
+    if(f[2]!==last){
+      if(open)h+="</ul>";
+      h+='<div class="group"><h2>'+CONT[f[2]][0]+'</h2><p>'+CONT[f[2]][2]+'</p></div><ul>';open=true;last=f[2];
+    }
+    h+=row(f,F.indexOf(f));
+  });
+  if(open)h+="</ul>";
+  document.getElementById("list").innerHTML=h;
+}
+document.getElementById("hideSeen").onclick=function(){hideSeen=!hideSeen;try{sessionStorage.setItem("gz-hs",hideSeen?"1":"0")}catch(e){}buildControls();render()};
+document.getElementById("startOnly").onclick=function(){startOnly=!startOnly;buildControls();render()};
+document.getElementById("relToggle").onclick=function(){showRel=!showRel;try{sessionStorage.setItem("gz-rel",showRel?"1":"0")}catch(e){}buildControls();render()};
+document.getElementById("list").addEventListener("change",function(e){
+  var k=e.target.getAttribute("data-k");if(!k)return;
+  if(e.target.checked)seen[k]=1;else delete seen[k];
+  save();updateProg();updateNext();e.target.closest("li").classList.toggle("seen",e.target.checked);if(hideSeen)render();
+});
+
+var owner=false, artifactNS=null, editMode=false, editing=-2, saveTimer=null;
+function ea(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function setStatus(m){document.getElementById("status").textContent=m;var c=document.getElementById("cstatus");if(c)c.textContent=m}
+function formRow(i){
+  var f=i<0?["",new Date().getFullYear(),0,1,"","Classic",0,"","CGI","","Japanese",0,3]:F[i];
+  var tones={};F.forEach(function(x){tones[x[5]]=1});
+  var dl=Object.keys(tones).map(function(t){return '<option value="'+ea(t)+'">'}).join("");
+  var ms={Suits:1,CGI:1,Animation:1};F.forEach(function(x){if(x[8])ms[x[8]]=1});
+  var ml=Object.keys(ms).map(function(t){return '<option value="'+ea(t)+'">'}).join("");
+  var ro=[0,1,2,3,4,5].map(function(n){return '<option value="'+n+'"'+(n===(f[12]||0)?' selected':'')+'>'+(n?n+" of 5":"Not rated")+'</option>'}).join("");
+  var co=CONT.map(function(k,n){return '<option value="'+n+'"'+(n===f[2]?' selected':'')+'>'+k[0]+'</option>'}).join("");
+  return '<li class="film editing" style="--c:'+CONT[f[2]][1]+'"><div class="fg">'
+  +'<label>Title<input id="ef-t" value="'+ea(f[0])+'"></label>'
+  +'<label>Year<input id="ef-y" type="number" value="'+f[1]+'"></label>'
+  +'<label>Continuity<select id="ef-c">'+co+'</select></label>'
+  +'<label>Tone<input id="ef-tone" list="tones" value="'+ea(f[5])+'"><datalist id="tones">'+dl+'</datalist></label>'
+  +'<label>Medium<input id="ef-med" list="mediums" value="'+ea(f[8]||"")+'"><datalist id="mediums">'+ml+'</datalist></label>'
+  +'<label>Language<input id="ef-l" list="langs" value="'+ea(f[10]||"Japanese")+'"><datalist id="langs"><option value="Japanese"><option value="Japanese/English"><option value="English"></datalist></label>'
+  +'<label>Must-see rating<select id="ef-r">'+ro+'</select></label>'
+  +'<label>Runtime in minutes (TV: average episode)<input id="ef-rt" type="number" min="0" value="'+(f[13]||"")+'"></label>'
+  +'<label>Episodes (TV only)<input id="ef-ep" type="number" min="0" value="'+(f[14]||"")+'"></label>'
+  +'<label>Monsters (used for search)<input id="ef-m" value="'+ea(f[4])+'"></label>'
+  +'<label class="wide">Pitch<textarea id="ef-p" rows="2">'+esc(f[7])+'</textarea></label>'
+  +'<label class="wide">Link (optional)<input id="ef-u" type="url" placeholder="https://" value="'+ea(f[9]||"")+'"></label>'
+  +'<label class="wide">IMDb link (optional)<input id="ef-i" type="url" placeholder="https://www.imdb.com/title/..." value="'+ea(f[15]||"")+'"></label>'
+  +'<label class="chk"><input id="ef-s" type="checkbox"'+(f[6]?' checked':'')+'> Start here</label><label class="chk"><input id="ef-tv" type="checkbox"'+(f[11]?' checked':'')+'> TV series</label></div>'
+  +'<div class="ed"><button data-a="save" data-i="'+i+'">Save</button><button data-a="cancel" data-i="'+i+'">Cancel</button></div></li>';
+}
+function readForm(){
+  var g=function(id){return document.getElementById(id)};
+  return [g("ef-t").value.trim(),parseInt(g("ef-y").value,10)||0,parseInt(g("ef-c").value,10),(editing>=0?F[editing][3]:1),g("ef-m").value.trim(),g("ef-tone").value.trim()||"Classic",g("ef-s").checked?1:0,g("ef-p").value.trim(),g("ef-med").value.trim(),normUrl(g("ef-u").value),g("ef-l").value.trim()||"Japanese",g("ef-tv").checked?1:0,parseInt(g("ef-r").value,10)||0,parseInt(g("ef-rt").value,10)||0,parseInt(g("ef-ep").value,10)||0,normUrl(g("ef-i").value)];
+}
+function queueSave(){setStatus("Saving…");clearTimeout(saveTimer);saveTimer=setTimeout(doSave,900)}
+var standalone=false,fileHandle=null,dirty=false;
+function buildHtml(){
+  var d=PRISTINE.cloneNode(true);
+  d.querySelector("#cdata").textContent=JSON.stringify(CD).replace(/</g,"\\u003c");
+  d.querySelector("#data").textContent=JSON.stringify(F).replace(/</g,"\\u003c");
+  Array.prototype.slice.call(d.querySelectorAll("script")).forEach(function(x){if(x.id!=="data"&&x.id!=="app"&&x.id!=="cdata")x.remove()});
+  return "<!DOCTYPE html>\n"+d.outerHTML;
+}
+async function doSave(){
+  if(standalone){
+    if(!fileHandle){dirty=true;setStatus("Unsaved changes. Use Download HTML or Save to file.");return}
+    try{var w=await fileHandle.createWritable();await w.write(buildHtml());await w.close();dirty=false;setStatus("Saved to file.")}
+    catch(e){fileHandle=null;dirty=true;setStatus("Couldn’t save to file: "+((e&&e.message)||"try again"))}
+    return;
+  }
+  try{await artifactNS.publish(buildHtml())}
+  catch(e){setStatus(e&&e.code==="conflict"?"Another save landed first. Reloading…":"Couldn’t save: "+((e&&e.message)||"try again"))}
+}
+function syncEdit(){
+  document.getElementById("editToggle").setAttribute("aria-pressed",editMode);
+  document.getElementById("addFilm").hidden=!editMode;
+}
+document.getElementById("editToggle").onclick=function(){editMode=!editMode;editing=-2;syncEdit();render();if(!editMode)document.getElementById("edbar").hidden=true};
+document.getElementById("addFilm").onclick=function(){editing=-1;render()};
+document.getElementById("list").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var a=b.getAttribute("data-a"),i=+b.getAttribute("data-i");
+  if(a==="rate"){F[i][12]=+b.getAttribute("data-v");render();queueSave()}
+  else if(a==="edit"){editing=i;render()}
+  else if(a==="cancel"){editing=-2;render()}
+  else if(a==="save"){
+    var v=readForm();if(!v[0]||!v[1]){setStatus("Add a title and a year.");return}
+    if(editing===-1)F.push(v);else F[editing]=v;
+    editing=-2;render();queueSave();
+  }else if(a==="del"){
+    if(b.getAttribute("data-arm")){F.splice(i,1);render();queueSave()}
+    else{b.setAttribute("data-arm","1");b.textContent="Confirm delete";setTimeout(function(){if(b.isConnected){b.removeAttribute("data-arm");b.textContent="Delete"}},3000)}
+  }
+});
+(async function(){
+  var viewer=false;
+  if(window.claude){
+    try{
+      var u=await claude.use("user");artifactNS=await claude.use("artifact");
+      owner=u?!!(await u.isOwner()):false;
+      viewer=!!artifactNS;
+    }catch(e){}
+  }
+  // No artifact runtime (exported copy): standalone mode, no owner check.
+  standalone=!viewer;
+  var sa=false;
+  function setupStandalone(){
+    if(sa)return;sa=true;
+    var nm="godzilla-guide.html";
+    try{var p=decodeURIComponent(location.pathname.split("/").pop()||"");if(/\.html?$/i.test(p))nm=p}catch(e){}
+    var dl=document.getElementById("dlBtn"),fb=document.getElementById("fileBtn");
+    dl.hidden=false;
+    dl.onclick=function(){
+      var b=new Blob([buildHtml()],{type:"text/html"}),a=document.createElement("a");
+      a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+      dirty=false;setStatus("Downloaded "+nm+". Replace your old copy with it.");
+    };
+    if(window.showSaveFilePicker){
+      fb.hidden=false;
+      fb.onclick=async function(){
+        try{
+          fileHandle=await showSaveFilePicker({suggestedName:nm,types:[{description:"HTML",accept:{"text/html":[".html"]}}]});
+          await doSave();
+        }catch(e){if(!e||e.name!=="AbortError")setStatus("Couldn’t open file: "+((e&&e.message)||"try again"))}
+      };
+    }
+    window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue=""}});
+  }
+  if((owner&&artifactNS)||standalone){
+    var unlock=function(){
+      document.getElementById("edbar").hidden=false;
+      if(standalone)setupStandalone();
+      editMode=true;syncEdit();showTab(curTab,true);
+    };
+    // Secret activation: type "edit" (not in a field), or click the title 5 times quickly.
+    var typed="";
+    document.addEventListener("keydown",function(e){
+      var t=e.target&&e.target.tagName;
+      if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||e.ctrlKey||e.metaKey||e.altKey)return;
+      typed=(typed+e.key.toLowerCase()).slice(-4);
+      if(typed==="edit"){typed="";unlock()}
+    });
+    var taps=0,tapTimer=null,h1=document.querySelector("h1");
+    if(h1)h1.addEventListener("click",function(){
+      taps++;clearTimeout(tapTimer);tapTimer=setTimeout(function(){taps=0},1200);
+      if(taps>=5){taps=0;unlock()}
+    });
+  }
+})();
+document.addEventListener("click",function(e){
+  var i=e.target.closest?e.target.closest(".info"):null;
+  Array.prototype.forEach.call(document.querySelectorAll(".info.open"),function(x){if(x!==i)x.classList.remove("open")});
+  if(i){
+    if(!e.target.closest(".tip"))i.classList.toggle("open");
+    if(i.id==="relInfo")e.stopPropagation();
+  }
+},true);
+document.getElementById("qbox").addEventListener("input",function(e){qs=e.target.value.trim().toLowerCase();render()});
+initFilters();buildControls();render();
+// ---- Tabs ----
+var TABS=["guide","runtime","continuity"],curTab="guide";
+function showTab(n,noHash){
+  if(TABS.indexOf(n)<0)n="guide";curTab=n;
+  TABS.forEach(function(t){document.getElementById("p-"+t).hidden=t!==n;document.getElementById("t-"+t).setAttribute("aria-selected",t===n)});
+  if(n==="runtime")renderCalc();else if(n==="continuity")renderCont();else render();
+  if(!noHash){try{if(location.hash.slice(1)!==n)location.hash=n}catch(e){}}
+}
+document.querySelector(".tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(b)showTab(b.getAttribute("data-tab"))});
+window.addEventListener("hashchange",function(){showTab(location.hash.slice(1),true)});
+
+// ---- Runtime calculator ----
+var pick={},cq="",cfilt=-1,lastR=[];
+try{pick=JSON.parse(localStorage.getItem("gz-calc")||"{}")||{}}catch(e){pick={}}
+function savePick(){try{localStorage.setItem("gz-calc",JSON.stringify(pick))}catch(e){}}
+function mins(f){var m=f[13]||0,e=f[14]||0;return f[11]&&e?m*e:m}
+function hm(m){var h=Math.floor(m/60),r=m%60;return h?h+" h"+(r?" "+r+" min":""):r+" min"}
+function detail(f){var m=f[13]||0,e=f[14]||0;if(!mins(f))return "No runtime yet";return f[11]&&e?e+" eps × "+m+" min = "+hm(mins(f)):hm(mins(f))}
+function matches(f,q){var h=(f[0]+" "+f[4]+" "+f[1]).toLowerCase();return q.split(/\s+/).every(function(t){return h.indexOf(t)>=0})}
+function byOrder(a,b){return a[2]-b[2]||a[1]-b[1]}
+function crow(f,label,on){return '<li class="crow"><div><span class="ct">'+esc(f[0])+'</span><span class="cy">'+f[1]+(f[11]?' · TV':'')+(f[2]===REL?' · Related':'')+'</span><div class="cd">'+esc(detail(f))+'</div></div><button data-ck="'+ea(key(f))+'" aria-pressed="'+on+'" aria-label="'+label+' '+ea(f[0])+'">'+(on?'Added':'Add')+'</button></li>'}
+function renderCalc(){
+  fill(document.getElementById("cc"),[["-1","All continuities"]].concat(CONT.map(function(k,i){return [String(i),k[0]]})),String(cfilt));
+  var R=(cq||cfilt>=0)?F.filter(function(f){return (cfilt<0||f[2]===cfilt)&&(!cq||matches(f,cq))}).sort(byOrder):[];
+  var h=(!cq&&cfilt<0)?'<p class="chint">Type a title or monster to start. Press Enter to add the first match.</p>':!R.length?'<p class="chint">Nothing matches that search.</p>':"";
+  R.forEach(function(f){h+=crow(f,"Add",!!pick[key(f)])});
+  if(R.length>6)h+='<p class="chint">'+R.length+' matches. Scroll the list, or add the year to narrow it, like godzilla 2014.</p>';
+  document.getElementById("cres").innerHTML=h;
+  lastR=R;var un=R.filter(function(f){return !pick[key(f)]});document.getElementById("cadd").hidden=un.length<2;document.getElementById("caddbtn").textContent="Add all "+un.length+" shown";
+  var S=F.filter(function(f){return pick[key(f)]}).sort(byOrder),tot=0,none=[];
+  S.forEach(function(f){var m=mins(f);tot+=m;if(!m)none.push(f[0])});
+  document.getElementById("csel").innerHTML=S.map(function(f){return crow(f,"Remove",true).replace('>Added<','>Remove<').replace('aria-pressed="true"','aria-pressed="false"')}).join("");
+  document.getElementById("ctot").textContent=hm(tot);
+  document.getElementById("csub").textContent=S.length?S.length+(S.length===1?" title · ":" titles · ")+tot+" minutes"+(none.length?". No runtime yet for "+none.join(", ")+", so not counted.":"")+(S.some(function(f){return f[11]})?" TV is episodes × average length.":""):"Nothing added yet.";
+  document.getElementById("cclr").hidden=!S.length;
+}
+document.getElementById("cc").addEventListener("change",function(e){cfilt=parseInt(e.target.value,10);renderCalc()});
+document.getElementById("cq").addEventListener("input",function(e){cq=e.target.value.trim().toLowerCase();renderCalc()});
+document.getElementById("cq").addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||(!cq&&cfilt<0))return;
+  var R=F.filter(function(f){return (cfilt<0||f[2]===cfilt)&&(!cq||matches(f,cq))&&!pick[key(f)]}).sort(byOrder);
+  if(R.length){pick[key(R[0])]=1;savePick();e.target.value="";cq="";renderCalc()}
+});
+document.getElementById("p-runtime").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="caddbtn"){lastR.forEach(function(f){pick[key(f)]=1});savePick();renderCalc();return}
+  if(b.id==="cclr"){pick={};savePick();renderCalc();return}
+  var k=b.getAttribute("data-ck");if(!k)return;
+  if(pick[k])delete pick[k];else pick[k]=1;
+  savePick();renderCalc();
+});
+
+// ---- Continuity explainer ----
+// per CONT index: tag, how it connects, what happens if you skip
+var EXPL=[
+ ["Loosely linked","The 1954 original and Godzilla Raids Again follow on from each other. After that the films are closer to standalone adventures that reuse the same monsters, with Monster Island as a recurring setting. Godzilla vs. Mechagodzilla and Terror of Mechagodzilla are a direct pair. Zone Fighter is a separate Toho TV show.","You lose very little. Later films re-introduce their monsters, so you can sample by tone. The 1954 original is the one film that later eras treat as history."],
+ ["Watch in order","The Return of Godzilla follows only the 1954 film and ignores the rest of the Shōwa films. Most films after it build on what came before, especially the baby Godzilla thread that runs from Mechagodzilla II through SpaceGodzilla to Destoroyah, which ends the series.","You can start at Godzilla vs. King Ghidorah and follow it forward without getting lost. If you skip the middle films, Destoroyah’s payoff is weaker, so see Mechagodzilla II or SpaceGodzilla first."],
+ ["Mostly standalone","Godzilla 2000, Godzilla vs. Megaguirus and Giant Monsters All-Out Attack each tell their own version of the story and don’t connect to one another. Against Mechagodzilla and Tokyo S.O.S. are a direct pair. Final Wars is an anniversary film that stands apart.","Watch any of them in any order. Just keep Tokyo S.O.S. after Against Mechagodzilla."],
+ ["Watch in order","The American universe. Release order is Godzilla (2014), Kong: Skull Island (2017, set in 1973), King of the Monsters, Godzilla vs. Kong, The New Empire, and then Supernova. The Monarch TV series fills in backstory.","The main Godzilla line is 2014, King of the Monsters, Godzilla vs. Kong, then The New Empire, and each builds on the last. Most viewers can skip Skull Island, which is mainly Kong’s origin, and the Monarch series is optional."],
+ ["Direct pair","Godzilla Minus Zero is the direct sequel to Minus One, from the same director. Neither connects to any other Godzilla series.","Watch Minus One first. Nothing else on this page is needed beforehand."],
+ ["One story","Planet of the Monsters, City on the Edge of Battle and The Planet Eater are a single story told across three films. It is separate from every other continuity.","It only works as a trilogy, so watch all three in order or none."],
+ ["Jump in anywhere","None of these connect to other eras. The 1998 American film has an animated sequel series, Godzilla: The Series. Shin Godzilla reimagines the 1954 premise from scratch. The other TV shows are self-contained.","Skip freely. Nothing here is needed for any other film."],
+ ["Optional","Separate films, not Godzilla films. Several of their monsters, such as Rodan, Mothra, Manda, Baragon, Gorosaurus and Varan, later show up in Godzilla films.","You won’t miss any plot. The Godzilla films re-introduce these monsters."]
+];
+var INTRO=["**Most eras are separate universes.** Shōwa, Heisei, Millennium, MonsterVerse, Minus, the anime trilogy and the standalones don’t depend on each other. Pick one era and ignore the rest.","**The 1954 original is the shared starting point.** Heisei and most Millennium films treat it as their only history.","**Watch in order:** Minus One then Minus Zero, the three anime films, the MonsterVerse main line, and the Heisei films.","**Safe to skip:** the middle Shōwa films, the related kaiju group, and the TV series."];
+var CD=null;
+try{CD=JSON.parse(document.getElementById("cdata").textContent)}catch(e){}
+if(!CD||!CD.eras||CD.eras.length!==CONT.length)CD={intro:INTRO.join("\n"),eras:EXPL.map(function(x){return {tag:x[0],how:x[1],skip:x[2]}})};
+function md(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+function paras(s){return String(s||"").split(/\n\s*\n/).filter(function(p){return p.trim()}).map(function(p){return '<p class="pitch">'+md(p.trim())+'</p>'}).join("")}
+function renderCont(){
+  var ed=editMode,h='<div class="group"><h2>Continuity</h2><p>Not every film depends on the one before it. Here is how each era connects, and what you can skip.</p></div>';
+  if(ed)h+='<p class="chint">Edit mode: changes save automatically. A blank line starts a new paragraph, and **bold** works. <span id="cstatus"></span></p>';
+  if(ed)h+='<div class="cbox"><label>Summary box (one bullet per line)<textarea class="cta" rows="7" data-f="intro">'+esc(CD.intro)+'</textarea></label></div><ul>';
+  else h+='<div class="cbox"><ul>'+CD.intro.split("\n").filter(function(l){return l.trim()}).map(function(l){return '<li>'+md(l)+'</li>'}).join("")+'</ul></div><ul>';
+  CONT.forEach(function(k,i){
+    var n=F.filter(function(f){return f[2]===i}).length,c=CD.eras[i];
+    h+='<li class="film cc" style="--c:'+k[1]+'"><div class="head"><h3 class="t">'+esc(k[0])+'</h3>'+(ed?'':'<span class="tag">'+esc(c.tag)+'</span>')+'<span class="rt">'+n+(n===1?' title':' titles')+'</span></div>';
+    if(ed)h+='<label>Tag<input class="cta" data-f="tag" data-i="'+i+'" value="'+ea(c.tag)+'"></label><label>How it connects<textarea class="cta" rows="6" data-f="how" data-i="'+i+'">'+esc(c.how)+'</textarea></label><label>If you skip<textarea class="cta" rows="6" data-f="skip" data-i="'+i+'">'+esc(c.skip)+'</textarea></label>';
+    else h+='<div class="pitch"><b>How it connects.</b></div>'+paras(c.how)+'<div class="pitch" style="margin-top:10px"><b>If you skip.</b></div>'+paras(c.skip)+'<button data-cf="'+i+'">See these films</button>';
+    h+='</li>';
+  });
+  document.getElementById("p-continuity").innerHTML=h+'</ul>';
+}
+document.getElementById("p-continuity").addEventListener("input",function(e){
+  var f=e.target.getAttribute("data-f");if(!f)return;
+  if(f==="intro")CD.intro=e.target.value;else CD.eras[+e.target.getAttribute("data-i")][f]=e.target.value;
+  queueSave();
+});
+document.getElementById("p-continuity").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-cf]");if(!b)return;
+  var i=+b.getAttribute("data-cf");
+  filt=i;if(i===REL)showRel=true;
+  med="";lang="";fmt="";qs="";startOnly=false;hideSeen=false;
+  Object.keys(tones).forEach(function(k){delete tones[k]});Object.keys(rates).forEach(function(k){delete rates[k]});
+  document.getElementById("qbox").value="";
+  buildControls();showTab("guide");window.scrollTo(0,0);
+});
+// ---- Progress backup (format is independent of the page layout; unknown fields are ignored) ----
+function nk(k){var p=String(k).split("|");return p[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu,"")+"|"+(p[1]||"")}
+function makeCode(){
+  var o={v:1,seen:Object.keys(seen).filter(function(k){return seen[k]}),pick:Object.keys(pick).filter(function(k){return pick[k]})};
+  var b=new TextEncoder().encode(JSON.stringify(o)),s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+  return "KAIJU1:"+btoa(s);
+}
+function restoreCode(txt){
+  var m=/^KAIJU\d+:([A-Za-z0-9+\/=]+)$/.exec(String(txt).replace(/\s+/g,""));if(!m)throw new Error("format");
+  var s=atob(m[1]),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+  var o=JSON.parse(new TextDecoder().decode(b)),idx={},ti={},n=0;
+  F.forEach(function(f){var k=key(f),q=nk(k);idx[q]=k;var t=q.split("|")[0];(ti[t]=ti[t]||[]).push(k)});
+  var map=function(k){var q=nk(k),t=q.split("|")[0];return idx[q]||(ti[t]&&ti[t].length===1?ti[t][0]:k)};
+  (o.seen||[]).forEach(function(k){var t=map(k);if(!seen[t]){seen[t]=1;n++}});
+  (o.pick||[]).forEach(function(k){pick[map(k)]=1});
+  save();savePick();render();return n;
+}
+document.getElementById("bkCopy").onclick=function(){
+  var t=document.getElementById("bkOut"),c=makeCode(),m=document.getElementById("bkMsg");
+  t.value=c;t.hidden=false;t.focus();t.select();
+  try{navigator.clipboard.writeText(c).then(function(){m.textContent="Copied. Save it somewhere safe."},function(){m.textContent="Select the code above and copy it."})}catch(e){m.textContent="Select the code above and copy it."}
+};
+document.getElementById("bkGo").onclick=function(){
+  var m=document.getElementById("bkMsg"),v=document.getElementById("bkIn").value;
+  if(!v.trim()){m.textContent="Paste a code first.";return}
+  try{var n=restoreCode(v);m.textContent="Restored. "+n+" new "+(n===1?"title":"titles")+" ticked.";document.getElementById("bkIn").value=""}
+  catch(e){m.textContent="That doesn’t look like a valid code."}
+};
+document.getElementById("next").addEventListener("click",function(e){var b=e.target.closest("button[data-nx]");if(!b)return;seen[b.getAttribute("data-nx")]=1;save();render()});
+// ---- Unwatch all (hover or focus the progress meter) ----
+var pw=document.getElementById("pw");
+function closeUnw(){pw.classList.remove("open");document.getElementById("unwA").hidden=false;document.getElementById("unwB").hidden=true}
+document.getElementById("unw").onclick=function(){
+  var n=F.filter(function(f){return seen[key(f)]}).length;
+  document.getElementById("unwT").textContent="Unwatch all "+n+(n===1?" title?":" titles?")+" This clears every watched tick on this device.";
+  document.getElementById("unwA").hidden=true;document.getElementById("unwB").hidden=false;pw.classList.add("open");
+};
+document.getElementById("unwNo").onclick=closeUnw;
+document.getElementById("unwYes").onclick=function(){seen={};save();closeUnw();render()};
+document.addEventListener("click",function(e){if(pw.classList.contains("open")&&!pw.contains(e.target))closeUnw()});
+showTab(location.hash.slice(1),true);
+
+</script></body></html>
